@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nature's Partner Consumer Voice | Execulytics</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f6f4ee;color:#1b1b1b;min-height:100vh}
+.screen{display:none}
+.screen.active{display:flex;flex-direction:column}
+#login.active{align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#173f3c 0%,#1f5f5b 60%,#d9822b 140%)}
+.lbox{background:#fff;border-radius:14px;padding:2.5rem 2rem;width:100%;max-width:360px;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,0.18)}
+.brand{font-size:11px;letter-spacing:0.12em;color:#1f5f5b;text-transform:uppercase;font-weight:bold;margin-bottom:4px}
+.lbox h1{font-size:1.4rem;font-weight:normal;font-family:Georgia,serif;margin-bottom:4px}
+.lbox p{font-size:13px;color:#767676;margin-bottom:1.5rem}
+.lbox input{width:100%;padding:0.65rem 1rem;border:1px solid #ddd;border-radius:8px;font-size:14px;margin-bottom:0.75rem;outline:none}
+.lbox input:focus{border-color:#d9822b}
+.btn-g{width:100%;padding:0.75rem;background:#1f5f5b;color:#fff;border:none;border-radius:8px;font-size:14px;cursor:pointer;font-weight:bold}
+.btn-g:hover{background:#2b7a75}
+.err{color:#c0392b;font-size:12px;margin-top:6px}
+#app.active{min-height:100vh}
+.topbar{background:#1f5f5b;color:#fff;padding:0.85rem 1.5rem;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #d9822b}
+.topbar .tb{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;opacity:0.75;margin-bottom:2px}
+.topbar h2{font-size:1.1rem;font-weight:normal;font-family:Georgia,serif}
+.btn-sm{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:#fff;padding:0.35rem 0.9rem;border-radius:6px;cursor:pointer;font-size:12px}
+.demo-banner{background:#fff3e0;border-bottom:1px solid #ffd9a8;color:#8a4b00;font-size:12px;font-weight:bold;text-align:center;padding:6px 1rem}
+.app-body{max-width:980px;margin:0 auto;padding:1.5rem;width:100%}
+.card{background:#fff;border:1px solid #e3e6e1;border-radius:10px;padding:1.25rem;margin-bottom:1.25rem;box-shadow:0 2px 8px rgba(0,0,0,0.05)}
+.card-title{font-size:11px;font-weight:bold;color:#1f5f5b;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:1rem;padding-bottom:0.5rem;border-bottom:1px solid #e6efee}
+.filter-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:11px;font-weight:bold;color:#4a4a4a;text-transform:uppercase;letter-spacing:0.05em}
+select{padding:0.3rem;border:1px solid #ddd;border-radius:7px;font-size:13px;background:#fff;width:100%;outline:none}
+select:focus{border-color:#d9822b}
+select[multiple] option{padding:0.35rem 0.6rem;border-radius:4px}
+select[multiple] option:checked{background:#1f5f5b;color:#fff}
+.clear-btn{margin-top:4px;padding:3px 10px;font-size:11px;border:1px solid #ddd;border-radius:6px;background:#fafaf7;color:#888;cursor:pointer;align-self:flex-start}
+.clear-btn:hover{border-color:#d9822b;color:#1f5f5b}
+.clear-all{margin-top:0.75rem;padding:4px 12px;font-size:11px;border:1px solid #1f5f5b;border-radius:6px;background:#fff;color:#1f5f5b;cursor:pointer;font-weight:bold}
+.match-info{margin-top:0.75rem;font-size:12px;color:#767676}
+.tip{font-size:10px;color:#aaa;margin-top:3px}
+.charts-grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.chart-wrap{text-align:center}
+.chart-title-sm{font-size:10px;font-weight:bold;color:#1f5f5b;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.4rem}
+.donut-container{position:relative;width:80px;height:80px;margin:0 auto 0.4rem}
+.donut-svg{width:100%;height:100%}
+.donut-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:11px;font-weight:bold;color:#4a4a4a;text-align:center;line-height:1.2;pointer-events:none}
+.chart-legend{font-size:10px;color:#666;text-align:left;line-height:1.8}
+.legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.q-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem}
+.q-btn{padding:0.65rem 1rem;border:1px solid #ddd;border-radius:8px;font-size:13px;cursor:pointer;background:#fafaf7;color:#4a4a4a;text-align:left;line-height:1.4}
+.q-btn:hover{border-color:#d9822b;color:#1f5f5b;background:#fdf6ee}
+.q-btn.active{background:#1f5f5b;color:#fff;border-color:#1f5f5b}
+.q-num{font-size:10px;font-weight:bold;opacity:0.7;display:block;margin-bottom:3px}
+.gen-bar{text-align:center;margin:1.25rem 0}
+.btn-gen{padding:0.85rem 2.5rem;background:#1f5f5b;color:#fff;border:none;border-radius:10px;font-size:15px;cursor:pointer;font-family:Georgia,serif;font-style:italic;box-shadow:0 4px 16px rgba(31,95,91,0.2)}
+.btn-gen:hover{background:#2b7a75}
+.btn-gen:disabled{background:#aaa;cursor:not-allowed;box-shadow:none}
+.spinner-wrap{text-align:center;padding:2.5rem;display:none}
+.spinner{width:36px;height:36px;border:3px solid #e6efee;border-top-color:#d9822b;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 0.8rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner-wrap p{font-size:13px;color:#767676;font-style:italic}
+.empty-text{font-size:14px;color:#888;font-family:Georgia,serif;font-style:italic;max-width:420px;margin:0 auto;line-height:1.6}
+.sample-warning{font-size:11px;color:#b35900;background:#fff3e0;border:1px solid #ffd9a8;border-radius:6px;padding:4px 10px;margin-top:6px;display:none;font-weight:bold}
+.persona-row{display:flex;align-items:center;gap:10px;background:#e6efee;border-radius:6px;padding:0.6rem 0.85rem;margin-bottom:0.75rem;border:1px solid #cfe0de}
+.av{width:36px;height:36px;border-radius:50%;background:#d9822b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0}
+.persona-info h3{font-size:0.9rem;color:#1f5f5b;margin-bottom:1px;font-family:Georgia,serif}
+.persona-info p{font-size:11px;color:#767676;line-height:1.4}
+.q-label{display:inline-block;background:#1f5f5b;color:#fff;font-size:10px;padding:2px 8px;border-radius:20px;font-weight:bold;margin-bottom:0.3rem}
+.sentiment-bar{margin-bottom:0.75rem}
+.sentiment-label{font-size:10px;font-weight:bold;color:#aaa;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px}
+.sentiment-track{display:flex;height:18px;border-radius:4px;overflow:hidden;border:1px solid #e3e6e1}
+.sentiment-seg{display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:bold;color:#fff}
+.sentiment-positive{background:#5a9367}.sentiment-mixed{background:#d9a441}.sentiment-negative{background:#c0556e}
+.sentiment-legend{display:flex;gap:0.75rem;margin-top:4px;font-size:10px;color:#aaa}
+.sentiment-legend span{display:inline-flex;align-items:center;gap:4px}
+.sentiment-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.response-text{font-size:14px;line-height:1.75;font-family:Georgia,serif}
+.response-text p{margin-bottom:0.75rem}
+.meta-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem;flex-wrap:wrap;gap:0.4rem}
+.btn-copy{padding:0.4rem 0.9rem;background:#fafaf7;border:1px solid #ddd;border-radius:6px;font-size:12px;cursor:pointer;color:#4a4a4a}
+.btn-copy:hover{border-color:#1f5f5b;color:#1f5f5b}
+.history-item{padding:0.75rem 0;border-bottom:1px solid #e6efee}
+.history-item:last-child{border-bottom:none}
+.h-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.h-name{font-weight:bold;color:#1f5f5b;font-size:13px}
+.h-time{font-size:10px;color:#bbb}
+.h-q{font-size:12px;color:#888;font-style:italic;margin-bottom:4px}
+.h-text{font-size:13px;color:#555;line-height:1.6;max-height:0;overflow:hidden;transition:max-height 0.3s}
+.history-item.expanded .h-text{max-height:1000px}
+.h-toggle{font-size:11px;color:#d9822b;cursor:pointer;font-weight:bold}
+.footer{font-size:11px;color:#aaa;text-align:center;margin-top:1.5rem;padding-top:1rem;border-top:1px solid #eee}
+@media(max-width:700px){.filter-grid,.q-grid,.charts-grid-4{grid-template-columns:1fr 1fr}.app-body{padding:1rem}}
+</style>
+</head>
+<body>
+
+<div id="login" class="screen active">
+  <div class="lbox">
+    <div class="brand">Execulytics Consulting</div>
+    <h1>Nature's Partner Consumer Voice</h1>
+    <p>US brand perception insights</p>
+    <input type="text" id="lu" placeholder="Username" autocomplete="username"/>
+    <input type="password" id="lp" placeholder="Password" autocomplete="current-password"/>
+    <button class="btn-g" onclick="doLogin()">Sign In</button>
+    <div class="err" id="lerr"></div>
+  </div>
+</div>
+
+<div id="app" class="screen">
+  <div class="topbar">
+    <div>
+      <div class="tb">Execulytics Consulting</div>
+      <h2>Nature's Partner Consumer Voice</h2>
+    </div>
+    <button class="btn-sm" onclick="doLogout()">Sign Out</button>
+  </div>
+  <!-- DEMO BANNER: delete this line when the real survey data replaces the test data -->
+  <div class="demo-banner" id="demo-banner">Demo version: built on fictitious test data, not real survey responses</div>
+  <div class="app-body">
+
+    <div class="card">
+      <div class="card-title">Select Consumer Profile</div>
+      <div class="filter-grid">
+        <div class="fg">
+          <label>Gender</label>
+          <select id="f-gender" multiple size="2">
+            <option value="Female">Female</option>
+            <option value="Male">Male</option>
+          </select>
+          <button type="button" class="clear-btn" onclick="clearFilter('f-gender')">Clear</button>
+        </div>
+        <div class="fg">
+          <label>Generation</label>
+          <select id="f-age" multiple size="4">
+            <option value="Gen Z">Gen Z (20-30)</option>
+            <option value="Millennial">Millennial (31-45)</option>
+            <option value="Gen X">Gen X (46-60)</option>
+            <option value="Baby Boomer">Baby Boomer (61+)</option>
+          </select>
+          <button type="button" class="clear-btn" onclick="clearFilter('f-age')">Clear</button>
+        </div>
+        <div class="fg">
+          <label>Household Income</label>
+          <select id="f-income" multiple size="4">
+            <option value="<$50K">Less than $50K</option>
+            <option value="$50K-$99K">$50K to $99K</option>
+            <option value="$100K-$149K">$100K to $149K</option>
+            <option value="$150K plus">$150K plus</option>
+          </select>
+          <button type="button" class="clear-btn" onclick="clearFilter('f-income')">Clear</button>
+        </div>
+        <div class="fg">
+          <label>US Region</label>
+          <select id="f-region" multiple size="6">
+            <option value="North East">North East</option>
+            <option value="South East">South East</option>
+            <option value="South">South</option>
+            <option value="Mid West">Mid West</option>
+            <option value="Mountain">Mountain</option>
+            <option value="West">West</option>
+          </select>
+          <button type="button" class="clear-btn" onclick="clearFilter('f-region')">Clear</button>
+        </div>
+        <div class="fg">
+          <label>Experience with Brand</label>
+          <select id="f-exp" multiple size="5">
+            <option value="Has bought">Has bought</option>
+            <option value="Has seen, not bought">Has seen, not bought</option>
+            <option value="Unsure">Unsure</option>
+            <option value="Confused with another brand">Confused with another brand</option>
+            <option value="Never heard of it">Never heard of it</option>
+          </select>
+          <button type="button" class="clear-btn" onclick="clearFilter('f-exp')">Clear</button>
+        </div>
+      </div>
+      <button type="button" class="clear-all" onclick="clearAll()">Clear all filters</button>
+      <div class="match-info" id="match-count">Loading consumer data...</div>
+      <div class="tip">Hold Ctrl (Windows) or Cmd (Mac) to select more than one. Leave a filter blank to include everyone.</div>
+    </div>
+
+    <div class="card" id="charts-card" style="display:none">
+      <div class="card-title">Profile Snapshot: Matched Consumers</div>
+      <div class="charts-grid-4">
+        <div class="chart-wrap"><div class="chart-title-sm">Brand Experience</div><div class="donut-container"><svg class="donut-svg" id="chart-exp" viewBox="0 0 100 100"></svg><div class="donut-center" id="center-exp"></div></div><div class="chart-legend" id="legend-exp"></div></div>
+        <div class="chart-wrap"><div class="chart-title-sm">Generation</div><div class="donut-container"><svg class="donut-svg" id="chart-age" viewBox="0 0 100 100"></svg><div class="donut-center" id="center-age"></div></div><div class="chart-legend" id="legend-age"></div></div>
+        <div class="chart-wrap"><div class="chart-title-sm">Income</div><div class="donut-container"><svg class="donut-svg" id="chart-inc" viewBox="0 0 100 100"></svg><div class="donut-center" id="center-inc"></div></div><div class="chart-legend" id="legend-inc"></div></div>
+        <div class="chart-wrap"><div class="chart-title-sm">Region</div><div class="donut-container"><svg class="donut-svg" id="chart-reg" viewBox="0 0 100 100"></svg><div class="donut-center" id="center-reg"></div></div><div class="chart-legend" id="legend-reg"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Select a question</div>
+      <div class="q-grid">
+        <div class="q-btn active" data-q="q1" onclick="selectQ(this)"><span class="q-num">Question 1</span>What comes to mind when you hear the name Nature's Partner?</div>
+        <div class="q-btn" data-q="q2" onclick="selectQ(this)"><span class="q-num">Question 2</span>What would you expect from produce sold under that name, and why?</div>
+        <div class="q-btn" data-q="q3" onclick="selectQ(this)"><span class="q-num">Question 3</span>Does Nature's Partner sound like a brand you would trust? What drives that?</div>
+        <div class="q-btn" data-q="q4" onclick="selectQ(this)"><span class="q-num">Question 4</span>Have you ever seen, bought or eaten Nature's Partner? Where, and which item?</div>
+        <div class="q-btn" data-q="q5" onclick="selectQ(this)" style="grid-column:1 / -1"><span class="q-num">Overall</span>What is your overall impression of Nature's Partner?</div>
+      </div>
+    </div>
+
+    <div class="gen-bar"><button class="btn-gen" id="gbtn" onclick="generate()">Generate Consumer Voice</button></div>
+
+    <div class="spinner-wrap" id="spin"><div class="spinner"></div><p id="spin-msg">Finding matching consumers and synthesizing their voices...</p></div>
+
+    <div class="card" id="empty-state">
+      <div style="text-align:center;padding:2rem 1rem">
+        <svg viewBox="0 0 240 170" xmlns="http://www.w3.org/2000/svg" width="200" height="140" style="display:block;margin:0 auto 1rem">
+          <ellipse cx="120" cy="155" rx="85" ry="9" fill="#e6efee"/>
+          <ellipse cx="78" cy="102" rx="26" ry="36" fill="#4f7d3a"/><ellipse cx="78" cy="110" rx="12" ry="14" fill="#c9a66b"/>
+          <circle cx="135" cy="112" r="10" fill="#3b4f8c"/><circle cx="152" cy="118" r="10" fill="#3b4f8c"/><circle cx="143" cy="100" r="10" fill="#4a5fa0"/>
+          <circle cx="182" cy="108" r="22" fill="#e9a23b"/><path d="M182 86 q8 -14 18 -10 q-6 10 -18 10" fill="#5a9367"/>
+          <path d="M60 60 q60 -60 120 0" stroke="#d9822b" stroke-width="3" fill="none"/>
+        </svg>
+        <p class="empty-text">Select a consumer profile and a question above, then generate to hear what US shoppers think of Nature's Partner.</p>
+      </div>
+    </div>
+
+    <div class="card" id="out-card" style="display:none;padding:1rem">
+      <div class="meta-bar">
+        <div><div class="q-label" id="out-q-label"></div><div class="sample-warning" id="sample-warning"></div></div>
+        <button class="btn-copy" id="copy-btn" onclick="copyOutput()">Copy text</button>
+      </div>
+      <div class="persona-row"><div class="av" id="out-av"></div><div class="persona-info"><h3 id="out-name"></h3><p id="out-desc"></p></div></div>
+      <div class="sentiment-bar" id="sentiment-bar"></div>
+      <div class="response-text" id="out-text"></div>
+    </div>
+
+    <div class="card" id="history-card" style="display:none">
+      <div class="card-title">Question History <button class="btn-copy" style="float:right;margin-top:-4px" onclick="downloadHistoryPDF()">Download PDF</button></div>
+      <div id="history-list"></div>
+    </div>
+
+    <div class="footer">Execulytics Consulting &nbsp;|&nbsp; Nature's Partner Consumer Voice &nbsp;|&nbsp; US brand awareness study, January 2027</div>
+  </div>
+</div>
+
+<script>
+const VALID_USER = "Natures_Partner";
+const VALID_PASS = "NP_Voice2027";
+let consumerData = null;
+let selectedQ = "q1";
+let questionHistory = [];
+
+const QUESTIONS = {
+  q1: "What comes to mind when you hear the name Nature's Partner?",
+  q2: "What would you expect from produce sold under that name, and why?",
+  q3: "Does Nature's Partner sound like a brand you would trust? What drives that?",
+  q4: "Have you ever seen, bought or eaten Nature's Partner? Where, and which item?",
+  q5: "What is your overall impression of Nature's Partner?"
+};
+
+const CHART_COLORS = ['#1f5f5b','#d9822b','#5a9367','#e9c46a','#8aa9a6','#c0556e','#3b4f8c','#999'];
+const EXP_ORDER = ['Has bought','Has seen, not bought','Unsure','Confused with another brand','Never heard of it'];
+const AGE_ORDER = ['Gen Z','Millennial','Gen X','Baby Boomer'];
+const INCOME_ORDER = ['<$50K','$50K-$99K','$100K-$149K','$150K plus'];
+const INCOME_LABELS = ['Under $50K','$50K to $99K','$100K to $149K','$150K plus'];
+const REGION_ORDER = ['North East','South East','South','Mid West','Mountain','West'];
+
+const NAMES = {
+  "Female_Gen Z":["Emma","Olivia","Madison","Chloe","Ava","Harper","Mia","Brooklyn"],
+  "Female_Millennial":["Ashley","Jessica","Amanda","Brittany","Megan","Lauren","Kayla","Stephanie"],
+  "Female_Gen X":["Lisa","Michelle","Kimberly","Tammy","Angela","Dawn","Tracy","Heather"],
+  "Female_Baby Boomer":["Linda","Barbara","Carol","Patricia","Donna","Sharon","Nancy","Judy"],
+  "Male_Gen Z":["Tyler","Noah","Ethan","Jayden","Logan","Caleb","Mason","Austin"],
+  "Male_Millennial":["Josh","Michael","Matt","Chris","Ryan","Brandon","Justin","Kyle"],
+  "Male_Gen X":["Scott","Jeff","Todd","Brian","Greg","Shawn","Troy","Darren"],
+  "Male_Baby Boomer":["Gary","Larry","Dennis","Ron","Bill","Jerry","Randy","Steve"]
+};
+function getPersonaName(g,a){const l=NAMES[`${g}_${a}`]||NAMES["Female_Millennial"];return l[Math.floor(Math.random()*l.length)];}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+function doLogin(){
+  const u=document.getElementById('lu').value.trim(), p=document.getElementById('lp').value;
+  if(u===VALID_USER && p===VALID_PASS){
+    document.getElementById('login').classList.remove('active');
+    document.getElementById('app').classList.add('active');
+    document.getElementById('lerr').textContent='';
+    loadData();
+  } else document.getElementById('lerr').textContent='Invalid username or password.';
+}
+function doLogout(){
+  document.getElementById('app').classList.remove('active');
+  document.getElementById('login').classList.add('active');
+  document.getElementById('lu').value=''; document.getElementById('lp').value='';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('login').classList.contains('active'))doLogin();});
+
+async function loadData(){
+  if(consumerData){updateMatchCount();return;}
+  try{const res=await fetch('/np_data.json');consumerData=await res.json();updateMatchCount();}
+  catch(err){document.getElementById('match-count').textContent='Could not load consumer data.';}
+}
+
+function sel(id){return Array.from(document.getElementById(id).selectedOptions).map(o=>o.value);}
+function getFilters(){return{gender:sel('f-gender'),age:sel('f-age'),income:sel('f-income'),region:sel('f-region'),exp:sel('f-exp')};}
+function clearFilter(id){Array.from(document.getElementById(id).options).forEach(o=>o.selected=false);updateMatchCount();}
+function clearAll(){['f-gender','f-age','f-income','f-region','f-exp'].forEach(id=>Array.from(document.getElementById(id).options).forEach(o=>o.selected=false));updateMatchCount();}
+
+function filterData(f){
+  if(!consumerData)return[];
+  return consumerData.filter(r=>
+    (!f.gender.length||f.gender.includes(r.gender))&&
+    (!f.age.length||f.age.includes(r.age))&&
+    (!f.income.length||f.income.includes(r.income))&&
+    (!f.region.length||f.region.includes(r.region))&&
+    (!f.exp.length||f.exp.includes(r.experience)));
+}
+document.querySelectorAll('#app select').forEach(s=>s.addEventListener('change',updateMatchCount));
+
+function updateMatchCount(){
+  if(!consumerData)return;
+  const m=filterData(getFilters()), el=document.getElementById('match-count');
+  if(!m.length){el.textContent='No respondents match this combination. Try broadening your filters.';el.style.color='#c0392b';document.getElementById('charts-card').style.display='none';}
+  else{el.textContent=`${m.length} respondents match this profile`;el.style.color='#1f5f5b';renderCharts(m);document.getElementById('charts-card').style.display='block';}
+}
+
+function renderDonut(key,data){
+  const svg=document.getElementById('chart-'+key),center=document.getElementById('center-'+key),legend=document.getElementById('legend-'+key);
+  data=data.map((d,i)=>({...d,color:CHART_COLORS[i%CHART_COLORS.length]})).filter(d=>d.value>0);
+  const total=data.reduce((s,d)=>s+d.value,0);
+  if(!total){svg.innerHTML='';legend.innerHTML='';center.innerHTML='';return;}
+  const cx=50,cy=50,r=40,inner=24;let a0=-Math.PI/2,paths='';
+  data.forEach(seg=>{
+    let ang=(seg.value/total)*2*Math.PI; if(ang>=2*Math.PI)ang=2*Math.PI-0.0001;
+    const a1=a0+ang,large=ang>Math.PI?1:0;
+    const p=(rad,a)=>`${cx+rad*Math.cos(a)},${cy+rad*Math.sin(a)}`;
+    paths+=`<path d="M${p(inner,a0)} L${p(r,a0)} A${r},${r} 0 ${large},1 ${p(r,a1)} L${p(inner,a1)} A${inner},${inner} 0 ${large},0 ${p(inner,a0)} Z" fill="${seg.color}"/>`;
+    a0=a1;
+  });
+  svg.innerHTML=paths;
+  center.innerHTML=`${total}<br><span style="font-size:9px;color:#aaa">total</span>`;
+  legend.innerHTML=data.map(d=>`<div><span class="legend-dot" style="background:${d.color}"></span>${d.label} ${Math.round(d.value/total*100)}%</div>`).join('');
+}
+function counts(m,field,order,labels){return order.map((v,i)=>({label:labels?labels[i]:v,value:m.filter(r=>r[field]===v).length}));}
+function renderCharts(m){
+  renderDonut('exp',counts(m,'experience',EXP_ORDER,['Bought','Seen','Unsure','Confused','Never heard']));
+  renderDonut('age',counts(m,'age',AGE_ORDER));
+  renderDonut('inc',counts(m,'income',INCOME_ORDER,INCOME_LABELS));
+  renderDonut('reg',counts(m,'region',REGION_ORDER));
+}
+
+function selectQ(el){document.querySelectorAll('.q-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');selectedQ=el.dataset.q;}
+
+const POSITIVE_WORDS=['trust','fresh','natural','quality','good','great','healthy','clean','organic','care','honest','family','sustainable','eco','tasty','ripe','safe','buy again','wholesome','respect'];
+const NEGATIVE_WORDS=['generic','marketing','proof','expensive','charge more','higher price','no more than','not really','not until','means nothing','same as any','trying to look','no idea','never heard','bruised','cheaper'];
+function analyzeSentiment(responses){
+  let pos=0,neg=0,mixed=0;
+  responses.forEach(r=>{const t=String(r).toLowerCase(),hp=POSITIVE_WORDS.some(w=>t.includes(w)),hn=NEGATIVE_WORDS.some(w=>t.includes(w));
+    if(hp&&hn)mixed++;else if(hp)pos++;else if(hn)neg++;else mixed++;});
+  const n=responses.length;let p=Math.round(pos/n*100),m=Math.round(mixed/n*100),g=Math.round(neg/n*100);
+  p+=100-(p+m+g);return{positive:p,mixed:m,negative:g};
+}
+function renderSentimentBar(s){
+  const segs=[];
+  if(s.positive>0)segs.push(`<div class="sentiment-seg sentiment-positive" style="width:${s.positive}%">${s.positive}%</div>`);
+  if(s.mixed>0)segs.push(`<div class="sentiment-seg sentiment-mixed" style="width:${s.mixed}%">${s.mixed}%</div>`);
+  if(s.negative>0)segs.push(`<div class="sentiment-seg sentiment-negative" style="width:${s.negative}%">${s.negative}%</div>`);
+  return `<div class="sentiment-label">Sentiment breakdown</div><div class="sentiment-track">${segs.join('')}</div>
+    <div class="sentiment-legend"><span><span class="sentiment-dot" style="background:#5a9367"></span>Positive</span><span><span class="sentiment-dot" style="background:#d9a441"></span>Mixed or neutral</span><span><span class="sentiment-dot" style="background:#c0556e"></span>Negative or sceptical</span></div>`;
+}
+
+function describeList(arr,order,labels){
+  if(!arr.length)return null;
+  const sorted=[...arr].sort((a,b)=>order.indexOf(a)-order.indexOf(b)),idx=sorted.map(a=>order.indexOf(a));
+  const lab=v=>labels?labels[order.indexOf(v)]:v;
+  if(sorted.length>1&&idx.every((v,i)=>i===0||v===idx[i-1]+1))return `${lab(sorted[0])} to ${lab(sorted[sorted.length-1])}`;
+  return sorted.map(lab).join(' or ');
+}
+
+async function generate(){
+  const f=getFilters(),matches=filterData(f);
+  if(!matches.length){alert('No respondents match this combination.');return;}
+  const gender=f.gender.length?f.gender[Math.floor(Math.random()*f.gender.length)]:(Math.random()<0.5?'Female':'Male');
+  const age=f.age.length?f.age[Math.floor(Math.random()*f.age.length)]:AGE_ORDER[Math.floor(Math.random()*4)];
+  const personaName=getPersonaName(gender,age);
+  const parts=[];
+  if(f.gender.length)parts.push(f.gender.join(' or '));
+  const ad=describeList(f.age,AGE_ORDER);if(ad)parts.push(ad);
+  const id=describeList(f.income,INCOME_ORDER,INCOME_LABELS);if(id)parts.push(id);
+  if(f.region.length)parts.push(f.region.join(' or '));
+  if(f.exp.length)parts.push('Brand experience: '+f.exp.join(' or '));
+  const demoDesc=parts.length?parts.join(' · '):'All US fresh produce shoppers';
+  const sample=[...matches].sort(()=>Math.random()-0.5).slice(0,150);
+  const responses=sample.map(r=>r[selectedQ]).filter(Boolean);
+  if(!responses.length){alert('No responses found for this combination.');return;}
+
+  document.getElementById('gbtn').disabled=true;
+  document.getElementById('spin').style.display='block';
+  document.getElementById('out-card').style.display='none';
+  document.getElementById('empty-state').style.display='none';
+  const warn=document.getElementById('sample-warning');
+  if(responses.length<5){warn.textContent=`Small sample (${responses.length} response${responses.length!==1?'s':''}), may not be representative`;warn.style.display='inline-block';}
+  else warn.style.display='none';
+  const sentiment=analyzeSentiment(responses);
+  const msgs=['Reading consumer responses...','Finding the common threads...','Synthesizing the consumer voice...','Almost ready...'];let mi=0;
+  const iv=setInterval(()=>{mi=(mi+1)%msgs.length;document.getElementById('spin-msg').textContent=msgs[mi];},2000);
+
+  try{
+    const res=await fetch('/api/np-voice',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({persona_name:personaName,demo_desc:demoDesc,question:QUESTIONS[selectedQ],responses})});
+    const data=await res.json();clearInterval(iv);
+    if(data.error)throw new Error(data.error);
+    document.getElementById('out-av').textContent=personaName.slice(0,2).toUpperCase();
+    document.getElementById('out-name').textContent=`${personaName}, ${demoDesc}`;
+    document.getElementById('out-desc').textContent=`Synthesized from ${responses.length} matching consumer responses`;
+    document.getElementById('out-q-label').textContent=QUESTIONS[selectedQ];
+    document.getElementById('sentiment-bar').innerHTML=renderSentimentBar(sentiment);
+    document.getElementById('out-text').innerHTML=data.reply.split('\n').filter(p=>p.trim()).map(p=>`<p>${esc(p)}</p>`).join('');
+    document.getElementById('out-card').style.display='block';
+    document.getElementById('out-card').scrollIntoView({behavior:'smooth'});
+    questionHistory.unshift({name:personaName,desc:demoDesc,question:QUESTIONS[selectedQ],text:data.reply,sentiment,
+      time:new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})});
+    renderHistory();
+  }catch(err){clearInterval(iv);alert('Something went wrong: '+err.message);document.getElementById('empty-state').style.display='block';}
+  document.getElementById('spin').style.display='none';
+  document.getElementById('gbtn').disabled=false;
+}
+
+function renderHistory(){
+  const card=document.getElementById('history-card'),list=document.getElementById('history-list');
+  if(!questionHistory.length){card.style.display='none';return;}
+  card.style.display='block';
+  list.innerHTML=questionHistory.map((h,i)=>`
+    <div class="history-item" id="hist-${i}">
+      <div class="h-top"><span class="h-name">${esc(h.name)}, ${esc(h.desc)}</span><span class="h-time">${h.time}</span></div>
+      <div class="h-q">${esc(h.question)} · ${h.sentiment.positive}% positive / ${h.sentiment.mixed}% mixed / ${h.sentiment.negative}% negative</div>
+      <div class="h-text">${h.text.split('\n').filter(p=>p.trim()).map(p=>`<p style="margin-bottom:0.5rem">${esc(p)}</p>`).join('')}</div>
+      <div class="h-toggle" onclick="toggleHistoryItem(${i})">Show response</div>
+    </div>`).join('');
+}
+function toggleHistoryItem(i){const it=document.getElementById(`hist-${i}`);it.classList.toggle('expanded');it.querySelector('.h-toggle').textContent=it.classList.contains('expanded')?'Hide response':'Show response';}
+
+function downloadHistoryPDF(){
+  if(!questionHistory.length){alert('No history to download yet.');return;}
+  const{jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'letter'});
+  const pw=doc.internal.pageSize.getWidth(),margin=50,mw=pw-margin*2;let y=60;
+  doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(31,95,91);
+  doc.text("Nature's Partner Consumer Voice: Question History",margin,y);y+=18;
+  doc.setFontSize(9);doc.setTextColor(150,150,150);doc.text(`Generated ${new Date().toLocaleString('en-US')}`,margin,y);y+=14;
+  if(document.getElementById('demo-banner')){doc.setTextColor(180,90,0);doc.text('Demo version: built on fictitious test data, not real survey responses',margin,y);}
+  y+=26;
+  questionHistory.slice().reverse().forEach((h,idx)=>{
+    if(y>700){doc.addPage();y=60;}
+    doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(31,95,91);
+    const nl=doc.splitTextToSize(`${h.name}, ${h.desc}`,mw);doc.text(nl,margin,y);y+=nl.length*15;
+    doc.setFont('helvetica','italic');doc.setFontSize(10);doc.setTextColor(100,100,100);
+    const ql=doc.splitTextToSize(h.question,mw);doc.text(ql,margin,y);y+=ql.length*13+4;
+    doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(120,120,120);
+    doc.text(`Sentiment: ${h.sentiment.positive}% positive, ${h.sentiment.mixed}% mixed, ${h.sentiment.negative}% negative · ${h.time}`,margin,y);y+=18;
+    doc.setFontSize(10);doc.setTextColor(30,30,30);
+    doc.splitTextToSize(h.text,mw).forEach(line=>{if(y>740){doc.addPage();y=60;}doc.text(line,margin,y);y+=13;});
+    y+=16;if(idx<questionHistory.length-1){doc.setDrawColor(217,130,43);doc.line(margin,y-8,pw-margin,y-8);y+=8;}
+  });
+  doc.save('natures-partner-consumer-voice.pdf');
+}
+
+function copyOutput(){
+  const t=`${document.getElementById('out-name').textContent}\n${document.getElementById('out-q-label').textContent}\n\n${document.getElementById('out-text').innerText}`;
+  navigator.clipboard.writeText(t).then(()=>{const b=document.getElementById('copy-btn');b.textContent='Copied!';setTimeout(()=>b.textContent='Copy text',2000);});
+}
+</script>
+</body>
+</html>
