@@ -446,3 +446,63 @@ Now write your 200-250 word first-person synthesis as {persona_name}:"""
         return jsonify({"reply": reply})
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+        # ---- Nature's Partner Consumer Voice ----
+# Paste this block into app.py just above the line:  if __name__ == "__main__":
+# It uses the same Flask "app", "client", request, jsonify and send_from_directory already in app.py.
+
+@app.route("/natures_partner")
+def natures_partner():
+    return send_from_directory(".", "natures_partner.html")
+
+@app.route("/np_data.json")
+def np_data():
+    return send_from_directory(".", "np_data.json")
+
+@app.route("/api/np-voice", methods=["POST"])
+def np_voice_api():
+    data = request.json
+    persona_name = data.get("persona_name", "Alex")
+    demo_desc = data.get("demo_desc", "US fresh produce shopper")
+    question = data.get("question", "")
+    responses = data.get("responses", [])
+
+    if not responses:
+        return jsonify({"error": "No responses provided"}), 400
+
+    prompt = f"""You are {persona_name}, a US fresh produce shopper with the following profile: {demo_desc}.
+
+You have been asked about the fresh produce brand Nature's Partner: "{question}"
+
+Below are the verbatim responses from {len(responses)} US consumers who match this profile. Your job is to synthesize these responses into a single first-person narrative of 200-250 words that authentically captures the collective voice and sentiment of this consumer group.
+
+RULES:
+- Speak entirely in first person as {persona_name}
+- Stay completely grounded in what the respondents said - do not add opinions or information not present in the responses
+- Most respondents may never have heard of the brand. If so, reflect that honestly, and speak to what the name suggests to them rather than inventing experiences with it
+- Capture the dominant themes and sentiments but also note any meaningful variation in views
+- Sound like a real person talking, warm and conversational, not like a research report
+- Do not use bullet points or headers - write flowing prose only
+- Do not mention percentages or counts
+- Do not say "many respondents said" or similar analytical language - speak as yourself
+- If responses are mixed or negative, the synthesis must reflect that proportionally. Do not soften or default to positive framing.
+
+CONSUMER RESPONSES:
+{chr(10).join([f'[{i+1}] {r}' for i, r in enumerate(responses)])}
+
+Now write your 200-250 word first-person synthesis as {persona_name}:"""
+
+    try:
+        response = client.messages.create(
+            model="claude-sonnet-4-5",
+            max_tokens=600,
+            messages=[{"role": "user", "content": prompt}]
+        )
+        reply = ""
+        for block in response.content:
+            if block.type == "text":
+                reply += block.text
+        return jsonify({"reply": reply})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
