@@ -1,6 +1,9 @@
 import os
 import anthropic
-from flask import Flask, request, jsonify, send_from_directory
+from flask import Flask, request, jsonify, send_from_directory, Response
+import json
+import urllib.request
+import urllib.error
 from flask_cors import CORS
 from pathlib import Path
 
@@ -498,6 +501,47 @@ Now write your 200-250 word first-person synthesis as {persona_name}:"""
             if block.type == "text":
                 reply += block.text
         return jsonify({"reply": reply})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+# ---- Voice-over (ElevenLabs text to speech) ----
+# Shared by any tool: POST {"text": "...", "gender": "Female" or "Male"} and get back an MP3.
+# The key is read from the ELEVENLABS_API_KEY environment variable in Render.
+ELEVENLABS_VOICES = {
+    "Female": "hpp4J3VqNfWAUOO0d1Us",  # Bella - Professional, Bright, Warm
+    "Male": "CwhRBWXzGAHq8TQ4Fs17",    # Roger - Laid-Back, Casual, Resonant
+}
+ELEVENLABS_MODEL = "eleven_multilingual_v2"
+
+@app.route("/api/tts", methods=["POST"])
+def tts_api():
+    api_key = os.environ.get("ELEVENLABS_API_KEY")
+    if not api_key:
+        return jsonify({"error": "Voice-over is not set up: ELEVENLABS_API_KEY is missing in Render."}), 500
+    data = request.json or {}
+    text = str(data.get("text", "")).strip()[:3000]
+    if not text:
+        return jsonify({"error": "No text provided"}), 400
+    voice_id = ELEVENLABS_VOICES.get(data.get("gender"), ELEVENLABS_VOICES["Female"])
+    url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format=mp3_44100_128"
+    body = json.dumps({
+        "text": text,
+        "model_id": ELEVENLABS_MODEL,
+        "voice_settings": {"stability": 0.5, "similarity_boost": 0.75}
+    }).encode("utf-8")
+    req = urllib.request.Request(url, data=body, method="POST", headers={
+        "xi-api-key": api_key,
+        "Content-Type": "application/json",
+        "Accept": "audio/mpeg"
+    })
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            audio = resp.read()
+        return Response(audio, mimetype="audio/mpeg")
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode("utf-8", "ignore")[:300]
+        return jsonify({"error": f"ElevenLabs error {e.code}: {detail}"}), 502
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
