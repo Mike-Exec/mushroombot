@@ -31,7 +31,7 @@ def load_knowledge():
 
 def should_search_web(question):
     response = client.messages.create(
-        model="claude-sonnet-4-5",
+        model="claude-sonnet-5-5",
         max_tokens=10,
         messages=[{
             "role": "user",
@@ -47,7 +47,7 @@ Reply with only one word: WEB or REPORT"""
 
 def is_mushroom_related(question):
     response = client.messages.create(
-        model="claude-sonnet-4-5",
+        model="claude-sonnet-5-5",
         max_tokens=10,
         messages=[{
             "role": "user",
@@ -135,7 +135,7 @@ def chat():
     try:
         if use_web:
             response = client.messages.create(
-                model="claude-sonnet-4-5",
+                model="claude-sonnet-5-5",
                 max_tokens=600,
                 system=build_system_prompt("web"),
                 tools=[{"type": "web_search_20250305", "name": "web_search"}],
@@ -143,7 +143,7 @@ def chat():
             )
         else:
             response = client.messages.create(
-                model="claude-sonnet-4-5",
+                model="claude-sonnet-5-5",
                 max_tokens=600,
                 system=build_system_prompt("report"),
                 messages=messages
@@ -172,9 +172,6 @@ def knowledge_status():
 
 load_knowledge()
 
-if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port)
 
 @app.route("/api/pear-compare", methods=["POST"])
 def pear_compare_api():
@@ -223,7 +220,7 @@ Now write your nuanced 220-260 word seasonal comparison as {persona_name}:"""
 
     try:
         response = client.messages.create(
-            model="claude-sonnet-4-5",
+            model="claude-sonnet-5-5",
             max_tokens=700,
             messages=[{"role": "user", "content": prompt}]
         )
@@ -284,7 +281,7 @@ Now write your nuanced 220-260 word demographic comparison as {persona_name}:"""
 
     try:
         response = client.messages.create(
-            model="claude-sonnet-4-5",
+            model="claude-sonnet-5-5",
             max_tokens=700,
             messages=[{"role": "user", "content": prompt}]
         )
@@ -330,7 +327,7 @@ Now write your 200-250 word first-person synthesis as {persona_name}:"""
 
     try:
         response = client.messages.create(
-            model="claude-sonnet-4-5",
+            model="claude-sonnet-5-5",
             max_tokens=600,
             messages=[{"role": "user", "content": prompt}]
         )
@@ -384,7 +381,7 @@ Now write your 200-250 word first-person synthesis as {persona_name}:"""
 
     try:
         response = client.messages.create(
-            model="claude-sonnet-4-5",
+            model="claude-sonnet-5-5",
             max_tokens=600,
             messages=[{"role": "user", "content": prompt}]
         )
@@ -435,7 +432,7 @@ Now write your 200-250 word first-person synthesis as {persona_name}:"""
 
     try:
         response = client.messages.create(
-            model="claude-sonnet-4-5",
+            model="claude-sonnet-5-5",
             max_tokens=600,
             messages=[{"role": "user", "content": prompt}]
         )
@@ -447,9 +444,7 @@ Now write your 200-250 word first-person synthesis as {persona_name}:"""
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
-        # ---- Nature's Partner Consumer Voice ----
-# Paste this block into app.py just above the line:  if __name__ == "__main__":
-# It uses the same Flask "app", "client", request, jsonify and send_from_directory already in app.py.
+# ---- Nature's Partner Consumer Voice ----
 
 @app.route("/natures_partner")
 def natures_partner():
@@ -494,7 +489,7 @@ Now write your 200-250 word first-person synthesis as {persona_name}:"""
 
     try:
         response = client.messages.create(
-            model="claude-sonnet-4-5",
+            model="claude-sonnet-5-5",
             max_tokens=600,
             messages=[{"role": "user", "content": prompt}]
         )
@@ -506,3 +501,7 @@ Now write your 200-250 word first-person synthesis as {persona_name}:"""
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
