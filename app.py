@@ -506,12 +506,21 @@ Now write your 200-250 word first-person synthesis as {persona_name}:"""
 
 
 # ---- Voice-over (ElevenLabs text to speech) ----
-# Shared by any tool: POST {"text": "...", "gender": "Female" or "Male"} and get back an MP3.
+# Shared by any tool: POST {"text": "...", "gender": "Female"/"Male", "age": "Gen Z"/"Millennial"/"Gen X"/"Baby Boomer"} and get back an MP3.
 # The key is read from the ELEVENLABS_API_KEY environment variable in Render.
 ELEVENLABS_VOICES = {
-    "Female": "hpp4J3VqNfWAUOO0d1Us",  # Bella - Professional, Bright, Warm
-    "Male": "CwhRBWXzGAHq8TQ4Fs17",    # Roger - Laid-Back, Casual, Resonant
+    # Gender_Generation: voice ID
+    "Female_Gen Z":       "FGY2WhTYpPnrIDTdsKH5",  # Laura
+    "Male_Gen Z":         "TX3LPaxmHKxFdv7VOQHJ",  # Liam
+    "Female_Millennial":  "hpp4J3VqNfWAUOO0d1Us",  # Bella
+    "Male_Millennial":    "iP95p4xoKVk53GoZ742B",  # Chris
+    "Female_Gen X":       "XrExE9yKIg1WjnnlVkGX",  # Matilda
+    "Male_Gen X":         "CwhRBWXzGAHq8TQ4Fs17",  # Roger
+    # To change a voice, replace the ID in quotes with the new voice ID.
+    "Female_Baby Boomer": "wGcFBfKz5yUQqhqr0mVy",
+    "Male_Baby Boomer":   "pqHfZKP75CvOlQylNhV4",  # Bill
 }
+ELEVENLABS_DEFAULT = {"Female": "hpp4J3VqNfWAUOO0d1Us", "Male": "CwhRBWXzGAHq8TQ4Fs17"}
 ELEVENLABS_MODEL = "eleven_multilingual_v2"
 
 @app.route("/api/tts", methods=["POST"])
@@ -523,7 +532,8 @@ def tts_api():
     text = str(data.get("text", "")).strip()[:3000]
     if not text:
         return jsonify({"error": "No text provided"}), 400
-    voice_id = ELEVENLABS_VOICES.get(data.get("gender"), ELEVENLABS_VOICES["Female"])
+    gender = data.get("gender") if data.get("gender") in ("Female", "Male") else "Female"
+    voice_id = ELEVENLABS_VOICES.get(f"{gender}_{data.get('age', '')}", ELEVENLABS_DEFAULT[gender])
     url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format=mp3_44100_128"
     body = json.dumps({
         "text": text,
