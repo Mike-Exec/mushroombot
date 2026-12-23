@@ -159,12 +159,10 @@ select[multiple] option:checked{background:#1f5f5b;color:#fff}
         </div>
         <div class="fg">
           <label>US Region</label>
-          <select id="f-region" multiple size="6">
-            <option value="North East">North East</option>
-            <option value="South East">South East</option>
+          <select id="f-region" multiple size="4">
+            <option value="Northeast">Northeast</option>
+            <option value="Midwest">Midwest</option>
             <option value="South">South</option>
-            <option value="Mid West">Mid West</option>
-            <option value="Mountain">Mountain</option>
             <option value="West">West</option>
           </select>
           <button type="button" class="clear-btn" onclick="clearFilter('f-region')">Clear</button>
@@ -265,7 +263,7 @@ const EXP_ORDER = ['Has bought','Has seen, not bought','Unsure','Confused with a
 const AGE_ORDER = ['Gen Z','Millennial','Gen X','Baby Boomer'];
 const INCOME_ORDER = ['<$50K','$50K-$99K','$100K-$149K','$150K plus'];
 const INCOME_LABELS = ['Under $50K','$50K to $99K','$100K to $149K','$150K plus'];
-const REGION_ORDER = ['North East','South East','South','Mid West','Mountain','West'];
+const REGION_ORDER = ['Northeast','Midwest','South','West'];
 
 const NAMES = {
   "Female_Gen Z":["Emma","Olivia","Madison","Chloe","Ava","Harper","Mia","Brooklyn"],
