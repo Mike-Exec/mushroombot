@@ -82,11 +82,6 @@ select[multiple] option:checked{background:#1f5f5b;color:#fff}
 .meta-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem;flex-wrap:wrap;gap:0.4rem}
 .btn-copy{padding:0.4rem 0.9rem;background:#fafaf7;border:1px solid #ddd;border-radius:6px;font-size:12px;cursor:pointer;color:#4a4a4a}
 .btn-copy:hover{border-color:#1f5f5b;color:#1f5f5b}
-.out-actions{display:flex;gap:0.4rem;align-items:center}
-.btn-listen{padding:0.4rem 0.9rem;background:#1f5f5b;border:1px solid #1f5f5b;border-radius:6px;font-size:12px;cursor:pointer;color:#fff;font-weight:bold}
-.btn-listen:hover{background:#2b7a75}
-.btn-listen.playing{background:#d9822b;border-color:#d9822b}
-.btn-stop{display:none}
 .history-item{padding:0.75rem 0;border-bottom:1px solid #e6efee}
 .history-item:last-child{border-bottom:none}
 .h-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
@@ -225,7 +220,7 @@ select[multiple] option:checked{background:#1f5f5b;color:#fff}
     <div class="card" id="out-card" style="display:none;padding:1rem">
       <div class="meta-bar">
         <div><div class="q-label" id="out-q-label"></div><div class="sample-warning" id="sample-warning"></div></div>
-        <div class="out-actions"><button class="btn-listen" id="listen-btn" onclick="toggleSpeak()">&#9654; Listen</button><button class="btn-copy btn-stop" id="stop-btn" onclick="stopSpeak()">&#9632; Stop</button><button class="btn-copy" id="copy-btn" onclick="copyOutput()">Copy text</button></div>
+        <button class="btn-copy" id="copy-btn" onclick="copyOutput()">Copy text</button>
       </div>
       <div class="persona-row"><div class="av" id="out-av"></div><div class="persona-info"><h3 id="out-name"></h3><p id="out-desc"></p></div></div>
       <div class="sentiment-bar" id="sentiment-bar"></div>
@@ -247,8 +242,6 @@ const VALID_PASS = "NP_Voice2027";
 let consumerData = null;
 let selectedQ = "q1";
 let questionHistory = [];
-let currentGender = "Female";
-let currentAge = "Millennial";
 
 const QUESTIONS = {
   q1: "What comes to mind when you hear the name Nature's Partner?",
@@ -288,7 +281,6 @@ function doLogin(){
   } else document.getElementById('lerr').textContent='Invalid username or password.';
 }
 function doLogout(){
-  stopSpeak();
   document.getElementById('app').classList.remove('active');
   document.getElementById('login').classList.add('active');
   document.getElementById('lu').value=''; document.getElementById('lp').value='';
@@ -383,7 +375,6 @@ async function generate(){
   const gender=f.gender.length?f.gender[Math.floor(Math.random()*f.gender.length)]:(Math.random()<0.5?'Female':'Male');
   const age=f.age.length?f.age[Math.floor(Math.random()*f.age.length)]:AGE_ORDER[Math.floor(Math.random()*4)];
   const personaName=getPersonaName(gender,age);
-  currentGender=gender; currentAge=age; stopSpeak();
   const parts=[];
   if(f.gender.length)parts.push(f.gender.join(' or '));
   const ad=describeList(f.age,AGE_ORDER);if(ad)parts.push(ad);
@@ -463,52 +454,6 @@ function downloadHistoryPDF(){
     y+=16;if(idx<questionHistory.length-1){doc.setDrawColor(217,130,43);doc.line(margin,y-8,pw-margin,y-8);y+=8;}
   });
   doc.save('natures-partner-consumer-voice.pdf');
-}
-
-// ---------- VOICE-OVER (ElevenLabs, via /api/tts) ----------
-let audioEl = null, audioText = '', audioUrl = null, audioBusy = false;
-function setListenUI(state){
-  const b = document.getElementById('listen-btn'), s = document.getElementById('stop-btn');
-  if(!b) return;
-  b.disabled = state === 'loading';
-  if(state === 'loading'){ b.innerHTML = 'Preparing audio...'; b.classList.add('playing'); s.style.display = 'none'; }
-  else if(state === 'playing'){ b.innerHTML = '&#10074;&#10074; Pause'; b.classList.add('playing'); s.style.display = 'inline-block'; }
-  else if(state === 'paused'){ b.innerHTML = '&#9654; Resume'; b.classList.add('playing'); s.style.display = 'inline-block'; }
-  else { b.innerHTML = '&#9654; Listen'; b.classList.remove('playing'); s.style.display = 'none'; }
-}
-async function toggleSpeak(){
-  if(audioBusy) return;
-  if(audioEl && !audioEl.paused){ audioEl.pause(); setListenUI('paused'); return; }
-  if(audioEl && audioEl.paused && audioEl.currentTime > 0 && !audioEl.ended){ audioEl.play(); setListenUI('playing'); return; }
-  const text = document.getElementById('out-text').innerText.trim();
-  if(!text) return;
-  // Replay the saved recording if this answer was already voiced (no second charge)
-  if(audioUrl && audioText === text + currentGender + currentAge){ playUrl(audioUrl); return; }
-  audioBusy = true; setListenUI('loading');
-  try{
-    const res = await fetch('/api/tts', {method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({text, gender: currentGender, age: currentAge})});
-    if(!res.ok){ let msg = 'Voice-over failed.'; try{ msg = (await res.json()).error || msg; }catch(e){} throw new Error(msg); }
-    const blob = await res.blob();
-    if(audioUrl) URL.revokeObjectURL(audioUrl);
-    audioUrl = URL.createObjectURL(blob); audioText = text + currentGender + currentAge;
-    audioBusy = false;
-    playUrl(audioUrl);
-  }catch(err){
-    audioBusy = false; setListenUI('idle');
-    alert('Could not play the voice-over: ' + err.message);
-  }
-}
-function playUrl(url){
-  if(audioEl){ audioEl.pause(); }
-  audioEl = new Audio(url);
-  audioEl.onended = () => setListenUI('idle');
-  audioEl.onerror = () => { setListenUI('idle'); alert('Could not play the voice-over.'); };
-  audioEl.play().then(() => setListenUI('playing')).catch(() => setListenUI('idle'));
-}
-function stopSpeak(){
-  if(audioEl){ audioEl.pause(); audioEl.currentTime = 0; }
-  setListenUI('idle');
 }
 
 function copyOutput(){
