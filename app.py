@@ -520,7 +520,8 @@ ELEVENLABS_VOICES = {
     "Female_Baby Boomer": "wGcFBfKz5yUQqhqr0mVy",
     "Male_Baby Boomer":   "pqHfZKP75CvOlQylNhV4",  # Bill
 }
-ELEVENLABS_DEFAULT = {"Female": "hpp4J3VqNfWAUOO0d1Us", "Male": "CwhRBWXzGAHq8TQ4Fs17"}
+# Fallback if a voice is refused (for example, a Library voice on the free plan): built-in voices
+ELEVENLABS_DEFAULT = {"Female": "XrExE9yKIg1WjnnlVkGX", "Male": "CwhRBWXzGAHq8TQ4Fs17"}  # Matilda, Roger
 ELEVENLABS_MODEL = "eleven_multilingual_v2"
 
 @app.route("/api/tts", methods=["POST"])
@@ -534,20 +535,32 @@ def tts_api():
         return jsonify({"error": "No text provided"}), 400
     gender = data.get("gender") if data.get("gender") in ("Female", "Male") else "Female"
     voice_id = ELEVENLABS_VOICES.get(f"{gender}_{data.get('age', '')}", ELEVENLABS_DEFAULT[gender])
-    url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format=mp3_44100_128"
     body = json.dumps({
         "text": text,
         "model_id": ELEVENLABS_MODEL,
         "voice_settings": {"stability": 0.5, "similarity_boost": 0.75}
     }).encode("utf-8")
-    req = urllib.request.Request(url, data=body, method="POST", headers={
-        "xi-api-key": api_key,
-        "Content-Type": "application/json",
-        "Accept": "audio/mpeg"
-    })
-    try:
+
+    def call_elevenlabs(vid):
+        url = f"https://api.elevenlabs.io/v1/text-to-speech/{vid}?output_format=mp3_44100_128"
+        req = urllib.request.Request(url, data=body, method="POST", headers={
+            "xi-api-key": api_key,
+            "Content-Type": "application/json",
+            "Accept": "audio/mpeg"
+        })
         with urllib.request.urlopen(req, timeout=60) as resp:
-            audio = resp.read()
+            return resp.read()
+
+    try:
+        try:
+            audio = call_elevenlabs(voice_id)
+        except urllib.error.HTTPError as e:
+            fallback = ELEVENLABS_DEFAULT[gender]
+            # 402 = voice needs a paid plan; 400/404 = voice not available. Retry with a built-in voice.
+            if e.code in (400, 402, 404) and voice_id != fallback:
+                audio = call_elevenlabs(fallback)
+            else:
+                raise
         return Response(audio, mimetype="audio/mpeg")
     except urllib.error.HTTPError as e:
         detail = e.read().decode("utf-8", "ignore")[:300]
